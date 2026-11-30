@@ -1,11 +1,11 @@
 /* Hinário — service worker: guarda o app no aparelho para funcionar sem internet.
    Ao publicar uma nova versão, aumente o número abaixo. */
-const VERSAO = "hinario-v15";
+const VERSAO = "hinario-v16";
 const ARQUIVOS = [
   "/", "/index.html", "/manifest.webmanifest",
   "/icons/icon-192.png", "/icons/icon-512.png", "/icons/icon-maskable-512.png",
   "/icons/apple-touch-icon.png", "/icons/favicon-48.png",
-  "/config.js", "/vendor/supabase.js"
+  "/config.js", "/vendor/supabase.js", "/acordes.js"
 ];
 
 self.addEventListener("install", (e) => {

@@ -39,6 +39,15 @@
           "value": "no-cache"
         }
       ]
+    },
+    {
+      "source": "/acordes.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
+      ]
     }
   ]
 }

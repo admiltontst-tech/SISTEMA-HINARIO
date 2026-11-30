@@ -197,6 +197,9 @@ body.stage .metro{display:none}
 .chordline .l{display:none}
 .nochords .c{display:none}
 .gap{height:.7em}
+.sheet .c[data-ac]{cursor:pointer;border-radius:5px;width:max-content;margin-left:-.12em;padding-left:.12em}
+.sheet .c[data-ac]:hover{background:var(--brass-soft)}
+.sheet .c.ac-on{background:var(--brass);color:var(--surface)}
 
 /* Dock de rolagem */
 .dock{position:fixed;z-index:15;left:calc(var(--libw) + 20px);right:20px;bottom:calc(14px + env(safe-area-inset-bottom,0px));max-width:720px;margin-inline:auto;
@@ -544,6 +547,7 @@ a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center;
 
 <script src="/config.js"></script>
 <script src="/vendor/supabase.js"></script>
+<script src="/acordes.js"></script>
 <script>
 (function(){
 "use strict";
@@ -636,7 +640,7 @@ function renderSheet(letra,st,flat){
       out.push('<div class="sec">'+esc(t.replace(/[\[\]:]/g,""))+'</div>');return}
     var cls="ln"+(hasLyric?"":" chordline");
     out.push('<div class="'+cls+'">'+parts.map(function(p){
-      return '<span class="sg">'+(hasChord?'<span class="c">'+esc(p.c||"")+'</span>':'')+'<span class="l">'+(esc(p.l)||(hasChord?" ":""))+'</span></span>'}).join("")+'</div>');
+      return '<span class="sg">'+(hasChord?(p.c?'<span class="c" role="button" tabindex="0" data-ac="'+esc(p.c)+'" aria-label="Detalhes do acorde '+esc(p.c)+'">'+esc(p.c)+'</span>':'<span class="c"></span>'):'')+'<span class="l">'+(esc(p.l)||(hasChord?" ":""))+'</span></span>'}).join("")+'</div>');
   });
   return out.join("");
 }
@@ -865,6 +869,16 @@ window.addEventListener("resize",function(){altLinha=0});
 $("#bPlay").onclick=toggleScroll;
 $("#vUp").onclick=function(){setVel(1)};$("#vDown").onclick=function(){setVel(-1)};
 $("#sheet").addEventListener("click",function(){if(playing&&!document.body.classList.contains("stage"))stopScroll()});
+/* Toque num acorde: abre o painel com desenho, formação e contexto harmônico */
+function abreAcorde(alvo){
+  var h=byId(cur);if(!h||!window.Acordes)return;
+  var todos=[].slice.call($("#sheet").querySelectorAll(".c[data-ac]")),i=todos.indexOf(alvo);
+  todos.forEach(function(c){c.classList.toggle("ac-on",c===alvo)});
+  Acordes.abrir(alvo.dataset.ac,{tom:keyInfo(h,h.transp||0).nome,ant:i>0?todos[i-1].dataset.ac:"",seg:todos[i+1]?todos[i+1].dataset.ac:"",origem:alvo});
+}
+$("#sheet").addEventListener("click",function(e){var c=e.target.closest(".c[data-ac]");if(c)abreAcorde(c)});
+$("#sheet").addEventListener("keydown",function(e){var c=e.target.closest(".c[data-ac]");if(c&&(e.key==="Enter"||e.key===" ")){e.preventDefault();abreAcorde(c)}});
+document.addEventListener("acorde-fechado",function(){[].forEach.call(document.querySelectorAll(".c.ac-on"),function(c){c.classList.remove("ac-on")})});
 function updProg(){var m=maxScroll();$("#prog").style.width=(m?Math.min(100,window.scrollY/m*100):0)+"%"}
 window.addEventListener("scroll",updProg,{passive:true});
 window.addEventListener("resize",updProg);
@@ -901,6 +915,7 @@ document.addEventListener("keydown",function(){if(document.body.classList.contai
 document.addEventListener("keydown",function(e){
   if(e.target.matches("input,textarea,select")||!$("#ovEd").hidden||!$("#ovBk").hidden||!$("#ovIm").hidden||!$("#ovNv").hidden){if(e.key==="Escape"){closeEd();closeBk();closeIm();$("#ovNv").hidden=true}return}
   if(!cur)return;
+  var acV=document.getElementById("acVeu");if((acV&&!acV.hidden)||e.target.closest&&e.target.closest(".c[data-ac]"))return;
   if(e.key===" "){e.preventDefault();toggleScroll()}
   /* Pedal bluetooth: Page Down / Enter / Play = rolar ou pausar; Page Up / anterior = voltar um trecho */
   else if(e.key==="PageDown"||(e.key==="Enter"&&!e.target.closest("button,a"))||e.key==="MediaPlayPause"||e.key==="MediaTrackNext"){e.preventDefault();toggleScroll()}
